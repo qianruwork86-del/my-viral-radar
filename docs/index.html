@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="zh"><head>
+<html lang="zh">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<meta http-equiv="refresh" content="60">
 <script>
 /* 主题:light(默认)/ dark / system,存在 localStorage 'vr-theme',整个网站共用 */
 (function () {
@@ -25,24 +25,569 @@
   window.addEventListener('storage', function (e) { if (e.key === KEY) { pref = e.newValue || 'light'; changed(); } });
 })();
 </script>
-<title>爆款雷达 · 还在加载</title>
+<title>Ann Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
-  :root{color-scheme:light;--bg:#f5f6fa;--text:#151b26;--muted:#586276;--faint:#8a93a4;--ring:#dfe3ea}
-  :root[data-theme="dark"]{color-scheme:dark;--bg:#0a0d13;--text:#e8e8ea;--muted:#9a9aa2;--faint:#6e6e78;--ring:#2a2f3a}
-  body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;
-       background:var(--bg);color:var(--text);text-align:center;padding:24px;
-       font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif}
-  .spin{width:34px;height:34px;margin:0 auto 26px;border:3px solid var(--ring);
-        border-top-color:#ff785a;border-radius:50%;animation:s 1s linear infinite}
-  @keyframes s{to{transform:rotate(360deg)}}
-  h1{font-size:23px;margin:0 0 14px;font-weight:600}
-  p{margin:8px 0;color:var(--muted);font-size:15px;line-height:1.75}
-  .hint{margin-top:30px;font-size:13.5px;color:var(--faint)}
-  @media(prefers-reduced-motion:reduce){.spin{animation:none}}
-</style></head><body><div>
-  <div class="spin"></div>
-  <h1>你的页面还在加载中,请稍等</h1>
-  <p>第一次大约需要 20-60 分钟。</p>
-  <p>这一页会自己刷新,你可以先去忙别的。</p>
-  <p class="hint">等很久都没变?回到安装 SOP 第 7 步,<br>到仓库的 Actions 看 Sync Content 有没有跑完。</p>
-</div></body></html>
+  :root {
+    color-scheme: light;
+    --bg: #f5f6fa; --card: #ffffff; --card-hi: #f2f4f8; --border: #e1e5ed; --border-hi: #c8d0dd;
+    --text: #151b26; --muted: #586276; --faint: #8a93a4; --accent: #2563eb; --green: #11905a;
+    --orange: #c2690b; --pink: #d6336c; --red: #d92d2d; --fire1: #ff8a3d; --fire2: #ff4d6d; --hot: #e0561f;
+    --header-bg: rgba(245,246,250,.88); --inset: #f5f6fa; --embed: #eceff5;
+    --shim-a: #eceff5; --shim-b: #f8f9fc; --scroll: #c8d0dd; --scroll-hi: #a9b3c3; --ghost: #b3bccb;
+    --cnt-bg: rgba(21,27,38,.06); --shadow: rgba(30,40,60,.13); --overlay: rgba(245,246,250,.92);
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #0a0d13; --card: #11151d; --card-hi: #151a24; --border: #1d2430; --border-hi: #2c3546;
+    --text: #e8ecf3; --muted: #8a94a6; --faint: #5b6577; --accent: #5ea1ff; --green: #3fd68f;
+    --orange: #f0a33f; --pink: #ff6b9d; --red: #ff5c5c; --fire1: #ff8a3d; --fire2: #ff4d6d; --hot: #ff7a4d;
+    --header-bg: rgba(10,13,19,.86); --inset: #0c0f16; --embed: #080b10;
+    --shim-a: #0b0e15; --shim-b: #121826; --scroll: #232c3b; --scroll-hi: #2c3546; --ghost: #2c3546;
+    --cnt-bg: rgba(255,255,255,.06); --shadow: rgba(0,0,0,.45); --overlay: rgba(6,8,12,.88);
+  }
+  :root {
+    --font: 'Inter', -apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    --disp: 'Space Grotesk', 'Inter', -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scrollbar-color: var(--scroll) var(--bg); }
+  body { background: var(--bg); color: var(--text); font-family: var(--font);
+    -webkit-font-smoothing: antialiased; }
+  ::selection { background: rgba(94,161,255,.3); }
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--scroll); border-radius: 8px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--scroll-hi); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+
+  .ic { width: 14px; height: 14px; stroke: currentColor; stroke-width: 2;
+    stroke-linecap: round; stroke-linejoin: round; fill: none; flex: none; }
+
+  header { position: sticky; top: 0; z-index: 50; background: var(--header-bg);
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border); padding: 13px 20px 12px; }
+  .hrow { display: flex; flex-wrap: wrap; gap: 9px; align-items: center; max-width: 1440px; margin: 0 auto; }
+  .brand { display: flex; align-items: center; gap: 10px; margin-right: auto; }
+  .mark { width: 31px; height: 31px; border-radius: 9px; display: grid; place-items: center;
+    background: linear-gradient(135deg, var(--fire1), var(--fire2));
+    box-shadow: 0 4px 16px rgba(255,92,80,.35); }
+  .mark .ic { width: 17px; height: 17px; color: #fff; }
+  h1 { font-family: var(--disp); font-size: 16.5px; font-weight: 700; letter-spacing: .2px; white-space: nowrap; line-height: 1.15; }
+  h1 small { display: block; color: var(--faint); font-family: var(--font); font-weight: 400;
+    font-size: 10.5px; letter-spacing: 0; }
+
+  .search { position: relative; }
+  .search > .ic { position: absolute; left: 11px; top: 50%; transform: translateY(-50%);
+    color: var(--faint); width: 13.5px; pointer-events: none; }
+  input#fSearch { background: var(--card); color: var(--text); border: 1px solid var(--border);
+    border-radius: 10px; padding: 8px 12px 8px 32px; font-size: 13px; font-family: var(--font);
+    width: 200px; transition: border-color .18s, background .18s; }
+  input#fSearch:hover { border-color: var(--border-hi); }
+  input#fSearch:focus { border-color: var(--accent); outline: none; }
+  input#fSearch::placeholder { color: var(--faint); }
+
+  select, .btn { background: var(--card); color: var(--text); border: 1px solid var(--border);
+    border-radius: 10px; padding: 8px 11px; font-size: 13px; font-family: var(--font);
+    cursor: pointer; transition: border-color .18s, background .18s, color .18s;
+    display: inline-flex; align-items: center; gap: 6px; }
+  select:hover, .btn:hover { border-color: var(--border-hi); background: var(--card-hi); }
+  .btn:active { transform: scale(.97); }
+  .btn.on { border-color: var(--accent); color: var(--accent); background: rgba(94,161,255,.08); }
+
+  .tabs { display: flex; gap: 7px; flex-wrap: wrap; max-width: 1440px; margin: 12px auto 0; }
+  .trow { display: flex; align-items: flex-start; gap: 10px; max-width: 1440px; margin: 12px auto 0; }
+  .trow .tabs { flex: 1; margin: 0; }
+  .tab { display: inline-flex; align-items: center; gap: 7px; background: var(--card);
+    border: 1px solid var(--border); border-radius: 999px; padding: 6.5px 14px;
+    font-size: 13px; color: var(--muted); cursor: pointer; user-select: none;
+    transition: border-color .18s, background .18s, color .18s, transform .18s; }
+  .tab:hover { border-color: var(--border-hi); color: var(--text); }
+  .tab .cnt { font-family: var(--disp); font-weight: 600; font-size: 11px;
+    background: var(--cnt-bg); padding: 1.5px 7.5px; border-radius: 99px;
+    font-variant-numeric: tabular-nums; }
+  .tab.on { color: var(--text);
+    background: linear-gradient(135deg, rgba(255,138,61,.15), rgba(255,77,109,.15));
+    border-color: rgba(255,120,90,.45); }
+  .tab.on .cnt { background: rgba(255,120,90,.25); }
+  body.dragging .tab.droppable { border-style: dashed; border-color: var(--accent); }
+  .tab.over { background: rgba(94,161,255,.22); color: var(--text); transform: scale(1.07); }
+
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; max-width: 1440px; margin: 9px auto 0; align-items: center; }
+  .chips .lbl { font-size: 12px; color: var(--faint); margin-right: 2px; }
+  .chip2 { display: inline-flex; align-items: center; gap: 5.5px; background: var(--card);
+    border: 1px solid var(--border); border-radius: 999px; padding: 4.5px 12px;
+    font-size: 12px; color: var(--muted); cursor: pointer; user-select: none;
+    transition: border-color .18s, color .18s, background .18s;
+    font-variant-numeric: tabular-nums; }
+  .chip2 .ic { width: 12.5px; height: 12.5px; }
+  .chip2:hover { border-color: var(--border-hi); color: var(--text); }
+  .chip2.on { border-color: rgba(240,163,63,.6); color: var(--orange); background: rgba(240,163,63,.08); }
+
+  main { max-width: 1440px; margin: 22px auto; padding: 0 20px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(305px, 1fr)); gap: 18px; }
+
+  .card { position: relative; background: var(--card); border: 1px solid var(--border);
+    border-radius: 16px; overflow: hidden; display: flex; flex-direction: column;
+    transition: transform .22s cubic-bezier(.2,.7,.3,1), border-color .22s, box-shadow .22s;
+    animation: fadeUp .45s cubic-bezier(.2,.7,.3,1) both; }
+  .card:hover { transform: translateY(-3px); border-color: var(--border-hi);
+    box-shadow: 0 12px 32px var(--shadow); }
+  .card.outlier::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, var(--fire1), var(--fire2)); z-index: 2; }
+  .card[draggable] { cursor: grab; }
+  .card.lifting { opacity: .45; }
+  .card.saved { border-color: var(--green); }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+  .embed { position: relative; width: 100%; aspect-ratio: 4/5; background: var(--embed); }
+  .embed iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .embed .ph { position: absolute; inset: 0; display: grid; place-items: center;
+    background: linear-gradient(110deg, var(--shim-a) 8%, var(--shim-b) 18%, var(--shim-a) 33%);
+    background-size: 200% 100%; animation: shimmer 1.5s linear infinite; }
+  .embed .ph .ic { width: 30px; height: 30px; color: var(--ghost); stroke-width: 1.6; }
+  @keyframes shimmer { to { background-position-x: -200%; } }
+
+  .meta { padding: 13px 15px 14px; display: flex; flex-direction: column; gap: 9px; }
+  .row1 { display: flex; align-items: center; gap: 7px; font-size: 13px; flex-wrap: wrap; }
+  .handle { color: var(--ghost); cursor: grab; display: inline-flex; }
+  .handle .ic { width: 13px; height: 13px; }
+  .who { font-weight: 600; color: var(--accent); text-decoration: none; }
+  .who:hover { text-decoration: underline; }
+  .badge { display: inline-flex; align-items: center; gap: 4px; font-size: 10.5px; font-weight: 500;
+    padding: 2.5px 8px; border-radius: 999px; border: 1px solid var(--border); color: var(--muted); }
+  .badge .ic { width: 10.5px; height: 10.5px; }
+  .badge.bnew { color: var(--pink); border-color: rgba(255,107,157,.45); background: rgba(255,107,157,.07); }
+  .badge.bhorse { color: var(--orange); border-color: rgba(240,163,63,.45); background: rgba(240,163,63,.07); }
+  .badge.bbait { color: var(--accent); border-color: rgba(94,161,255,.4); background: rgba(94,161,255,.07); }
+  .date { margin-left: auto; color: var(--faint); font-size: 11px; font-variant-numeric: tabular-nums; }
+
+  .nums { display: flex; gap: 6px; flex-wrap: wrap; }
+  .num { display: inline-flex; align-items: center; gap: 5px; background: var(--inset);
+    border: 1px solid var(--border); border-radius: 9px; padding: 5px 9px;
+    font-size: 11px; color: var(--muted); }
+  .num .ic { width: 11.5px; height: 11.5px; }
+  .num b { font-family: var(--disp); color: var(--text); font-size: 12.5px; font-weight: 600;
+    font-variant-numeric: tabular-nums; }
+  .num.hot { border-color: rgba(255,122,77,.35); }
+  .num.hot .ic, .num.hot b { color: var(--hot); }
+  .num.x { border-color: rgba(240,163,63,.35); }
+  .num.x .ic, .num.x b { color: var(--orange); }
+  .num.er .ic, .num.er b { color: var(--green); }
+
+  .cap { color: var(--muted); font-size: 12.5px; line-height: 1.55; display: -webkit-box;
+    -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; cursor: pointer; }
+  .cap.open { -webkit-line-clamp: unset; }
+  .cap b { color: var(--text); font-weight: 600; }
+  .ai { border-left: 2px solid var(--orange); background: rgba(240,163,63,.06);
+    padding: 8px 11px; border-radius: 0 10px 10px 0; font-size: 12px; line-height: 1.65;
+    color: var(--muted); }
+  .ai b { color: var(--orange); font-weight: 600; }
+  .mine { border-left: 2px solid var(--green); background: rgba(63,214,143,.06);
+    padding: 8px 11px; border-radius: 0 10px 10px 0; font-size: 12px; line-height: 1.65;
+    color: var(--muted); cursor: pointer; display: -webkit-box; -webkit-line-clamp: 4;
+    -webkit-box-orient: vertical; overflow: hidden; white-space: pre-wrap; }
+  .mine.open { -webkit-line-clamp: unset; }
+  .mine b { color: var(--green); font-weight: 600; }
+
+  .srow { display: flex; align-items: center; gap: 7px; }
+  .srow label { font-size: 12px; color: var(--faint); }
+  .status { flex: 1; padding: 6px 9px; font-size: 12.5px; }
+  .status.s未处理 { color: var(--muted); }
+  .status.s拍摄中 { color: var(--orange); border-color: rgba(240,163,63,.5); }
+  .status.s已处理 { color: var(--green); border-color: rgba(63,214,143,.5); }
+  .status.s跳过 { color: var(--red); border-color: rgba(255,92,92,.5); }
+  .abtn { display: inline-flex; align-items: center; gap: 5px; background: var(--inset);
+    color: var(--muted); border: 1px solid var(--border); border-radius: 9px;
+    padding: 6px 10px; font-size: 11.5px; font-family: var(--font); cursor: pointer;
+    text-decoration: none; transition: color .18s, border-color .18s, transform .1s; }
+  .abtn .ic { width: 12px; height: 12px; }
+  .abtn:hover { color: var(--accent); border-color: rgba(94,161,255,.5); }
+  .abtn:active { transform: scale(.95); }
+
+  .more { text-align: center; margin: 28px 0 44px; }
+  .more button { background: var(--card); color: var(--accent); border: 1px solid var(--border);
+    border-radius: 12px; padding: 11px 30px; font-size: 14px; font-family: var(--font);
+    cursor: pointer; transition: border-color .18s, background .18s; }
+  .more button:hover { border-color: var(--border-hi); background: var(--card-hi); }
+
+  .empty { color: var(--faint); text-align: center; padding: 70px 0; display: flex;
+    flex-direction: column; align-items: center; gap: 12px; font-size: 14px; }
+  .empty .ic { width: 34px; height: 34px; stroke-width: 1.5; color: var(--ghost); }
+
+  footer { color: var(--faint); font-size: 11px; text-align: center; padding: 22px; }
+
+  #toast { position: fixed; bottom: 26px; left: 50%; transform: translateX(-50%) translateY(8px);
+    background: var(--card-hi); border: 1px solid var(--border-hi); border-radius: 11px;
+    padding: 11px 20px; font-size: 13px; display: none; z-index: 99; opacity: 0;
+    box-shadow: 0 12px 32px var(--shadow); transition: opacity .2s, transform .2s; }
+  #toast.show { display: block; opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  .theme { display: inline-flex; gap: 2px; padding: 3px; background: var(--card);
+    border: 1px solid var(--border); border-radius: 10px; }
+  .theme button { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 28px;
+    border: 0; border-radius: 7px; background: transparent; color: var(--faint); cursor: pointer;
+    transition: color .18s, background .18s; }
+  .theme button:hover { color: var(--text); }
+  .theme button[aria-pressed="true"] { background: var(--card-hi); color: var(--accent);
+    box-shadow: inset 0 0 0 1px var(--border-hi); }
+  .theme .ic { width: 15px; height: 15px; }
+  @media (prefers-reduced-motion: reduce) {
+    * { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+  <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></symbol>
+  <symbol id="i-flame" viewBox="0 0 24 24"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.29 1.51 4.04 3 5.5l7 7Z"/></symbol>
+  <symbol id="i-msg" viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+  <symbol id="i-trend" viewBox="0 0 24 24"><path d="M22 7l-8.5 8.5-5-5L2 17"/><path d="M16 7h6v6"/></symbol>
+  <symbol id="i-zap" viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2l2.9 6.9 7.1.6-5.4 4.7 1.6 7-6.2-3.7-6.2 3.7 1.6-7L2 9.5l7.1-.6z"/></symbol>
+  <symbol id="i-magnet" viewBox="0 0 24 24"><path d="m6 15-4-4 6.75-6.77a7.79 7.79 0 0 1 11 11L13 22l-4-4 6.39-6.36a2.14 2.14 0 0 0-3-3L6 15"/><path d="m5 8 4 4"/><path d="m12 15 4 4"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+  <symbol id="i-clip" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M9 12h6"/><path d="M9 16h6"/></symbol>
+  <symbol id="i-ext" viewBox="0 0 24 24"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></symbol>
+  <symbol id="i-video" viewBox="0 0 24 24"><path d="m10 8 6 4-6 4Z"/><rect x="2" y="4" width="20" height="16" rx="3"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 2 2 7l10 5 10-5-10-5z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></symbol>
+  <symbol id="i-grip" viewBox="0 0 24 24"><circle cx="9" cy="5" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="9" cy="19" r="1"/><circle cx="15" cy="5" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="15" cy="19" r="1"/></symbol>
+  <symbol id="i-pct" viewBox="0 0 24 24"><path d="M19 5 5 19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/></symbol>
+</svg>
+<header>
+  <div class="hrow">
+    <div class="brand">
+      <div class="mark"><svg class="ic"><use href="#i-flame"/></svg></div>
+      <h1>Ann Demo<small id="updated"></small></h1>
+    </div>
+    <div class="search"><svg class="ic"><use href="#i-search"/></svg>
+      <input id="fSearch" placeholder="搜文案 / hashtag / 账号"></div>
+    <select id="fTracker"><option value="">全部 Tracker</option></select>
+    <select id="fComp"><option value="">全部 Competitor</option></select>
+    <select id="fSort">
+      <option value="x">按 爆款倍数 (vs 自家平均)</option>
+      <option value="score">按 Viral Score</option>
+      <option value="er">按 Engagement Rate</option>
+      <option value="comments">按 Comments</option>
+      <option value="likes">按 Likes</option>
+      <option value="date">按 最新日期</option>
+    </select>
+    <button class="btn" id="fVideo"><svg class="ic"><use href="#i-video"/></svg>只看视频</button>
+
+    <a class="btn" href="team.html" target="_top" title="工作台"><svg class="ic"><use href="#i-users"/></svg>工作台</a>
+  </div>
+  <div class="trow"><div class="tabs" id="tabs"></div>
+    <div class="theme" role="group" aria-label="主题">
+      <button type="button" data-t="light" title="浅色" aria-label="浅色"><svg class="ic"><use href="#i-sun"/></svg></button>
+      <button type="button" data-t="dark" title="深色" aria-label="深色"><svg class="ic"><use href="#i-moon"/></svg></button>
+      <button type="button" data-t="system" title="跟随系统" aria-label="跟随系统"><svg class="ic"><use href="#i-monitor"/></svg></button>
+    </div>
+  </div>
+  <div class="chips" id="presets"></div>
+  <div class="chips" id="trends"></div>
+</header>
+<main>
+  <div class="grid" id="grid"></div>
+  <div class="empty" id="empty" style="display:none"><svg class="ic"><use href="#i-search"/></svg>没有符合条件的帖子</div>
+  <div class="more" id="moreWrap" style="display:none"><button id="moreBtn">载入更多</button></div>
+</main>
+<footer>数据来源 Supabase · 每周自动更新 · 状态更改即时同步全团队 · 视频由 Instagram 官方 embed 播放</footer>
+<div id="toast"></div>
+<script id="data" type="application/json">[{"id": "Df61XhsHxio", "tracker": "Ann Demo 竞对", "competitor": "chaletteku", "caption": "有时候，面子是保住了，机会却一个个错过了\n\n因为不好意思告白，最终错过了喜欢的人；\n因为不好意思争取，最终把机会让给了别人；\n\n因为不好意思拍视频，最终错过了时代的风口\n\n当下躲过了尴尬，后来却多了好多句「早知道」\n\n我们好像总在等\n等准备好了，等更有自信了，等不会出丑了\n\n可自信，往往是做过之后才慢慢长出来的\n\n第一次开口会结巴，\n第一次拍视频会僵硬，\n第一次认真尝试，也可能没有结果\n\n这些都没关系\n\n那些从容表达、勇敢争取的人，\n在最开始也经历过你现在害怕的尴尬，只是他们没有停在那里\n\n不是每一次勇敢，都能马上换来结果，\n但只要迈出那一步，你就能为自己换取机会\n\n比起以后说「早知道我也这样」，\n不如现在先允许自己，笨拙地开始🤍\n\n你有没有一件因为「不好意思」，一直没去做的事？\n\n\\#不怕丢脸 #勇敢 #自媒体 #自我成长 #停止内耗", "transcript": "", "brk": "Hook类型: 痛点直击\n结构: 戳中因为不好意思错过机会的痛点 → 剖析等待完美的心理误区 → 给出笨拙开始的行动鼓励\n为什么火: 精准捕捉创业者和新手想做短视频又怕丢脸的心理共鸣，引发强烈情绪价值\n改编角度: 针对想做小红书却怕出丑的新手，用过来人经历鼓励直接报名3小时免费训练营笨拙开始", "my": "", "tags": "不怕丢脸, 勇敢, 自媒体, 自我成长, 停止内耗", "bait": false, "type": "Carousel", "likes": 3308, "comments": 9, "er": 4.1, "followers": 80877, "date": "2026-11-19", "url": "https://www.instagram.com/p/Df61XhsHxio/", "video": false, "ratio": 0, "score": 4.12, "status": "未处理", "x": 3.9}, {"id": "DfpPjBDuyBX", "tracker": "Ann Demo 竞对", "competitor": "chaletteku", "caption": "留言【神图】，我把另外20个修图指令发你！🔥\n\n#chatgpt #修图 #p图 #photoedit #修图指令 #ai修图 #chalette #gpt", "transcript": "拍照的照片先不要刪掉这五个Touch Beauty的指令把你的肺片变成图踢这个指令照片一秒变清晰踢这个指令头发挡点也有了救踢这个指令把你的眼睛打开踢这个指令表情不自然也不怕踢这个指令不用再自己动手调色我整理出另外二十个指令留言 神服 我发给你", "brk": "Hook类型: 痛点直击 + 资料诱饵\n结构: 痛点场景抛出 → 给出具体AI指令实操 → 评论区留言领取福利\n为什么火: 直击修图麻烦的痛点，用免费的AI指令资料包作为钩子，有效驱动评论互动。\n改编角度: 针对想用AI提升获客的创业者，用“5个ChatGPT爆款文案指令”代替修图指令，留言送20个获客文案模板。", "my": "", "tags": "chatgpt, 修图, p图, photoedit, 修图指令, ai修图, chalette, gpt", "bait": true, "type": "Video", "likes": 608, "comments": 599, "er": 1.49, "followers": 80877, "date": "2026-11-12", "url": "https://www.instagram.com/p/DfpPjBDuyBX/", "video": true, "ratio": 0, "score": 2.97, "status": "未处理", "x": 2.8}, {"id": "DfJJDi7RTAt", "tracker": "Ann Demo 竞对", "competitor": "chaletteku", "caption": "你开始变强大的5个表现，看看自己有吗？\n\n#女性成长 #个人成长 #女强人 #自我提升 #赚钱 #人间清醒 #认知觉醒 #强者思维 #chalette", "transcript": "If I ever ever fall down one time, I'mma keep going on Cause I know I'm a champion and if I take a ticket and I'll still ride till the bitter end of time", "brk": "Hook类型: 身份共鸣\n结构: BGM高燃垫音 + 抛出5个变强表现的清单式文案引导共鸣\n为什么火: 情绪价值拉满，精准契合目标群体对个人成长和强者思维的心理追求\n改编角度: 结合5600+学员案例，将“变强表现”落地为“开始用小红书/AI获客变现”的觉醒信号", "my": "每天自己摸索小红书，是不是觉得流量很难搞 lah？\n\n很多老板和创业者以为，要在 online 做获客，一定要花大钱请团队，或者是把账号全部换掉重来。\n\n其实根本不用这样 loh，真正卡住你的，是没有用对方法去放大自己的影响力。\n\n给你 3 个普通人也做得到的方法。\n\n第一个方法，每天花时间去定位。你要知道自己的客户是谁，去解决他们的痛点，这样发内容才有人看。\n\n第二个方法，打造你的个人 IP。把你的故事和经历拍成短视频，不管是小红书还是别的平台，真诚才是最容易吸引到粉丝的。\n\n第三个方法，学会借力 AI 技能。现在我们用 ChatGPT 和 Claude 来辅助做内容，效率直接翻倍，不用每天熬夜想文案。\n\n以前很多学员自己研究，浪费了很多时间和金钱，最后还是拿不到想要的结果。\n\n跟着我们陪跑之后，一步步做好内容，不仅找到自己的定位，还成功在 online 获客变现。\n\n如果你也想在小红书拿到结果，不要一个人慢慢摸索了。\n\n现在就点击主页链接，报名我们的 3 小时小红书免费训练营，我们里面见。", "tags": "女性成长, 个人成长, 女强人, 自我提升, 赚钱, 人间清醒, 认知觉醒, 强者思维, chalette", "bait": false, "type": "Video", "likes": 2077, "comments": 8, "er": 2.58, "followers": 80877, "date": "2026-10-31", "url": "https://www.instagram.com/p/DfJJDi7RTAt/", "video": true, "ratio": 0, "score": 2.6, "status": "未处理", "x": 2.4}, {"id": "DgH0Xq6kwzl", "tracker": "Ann Demo 竞对", "competitor": "chaletteku", "caption": "什么是蠢？就是一边渴望改变，一边拒绝行动。\n\n你有没有发现？\n\n很多时候，真正限制我们的，不是能力不够，也不是机会太少，而是我们总想用原来的自己，去换一个不一样的人生。\n\n嘴上说着想改变，行动却永远停留在舒适圈。\n\n害怕失败、害怕被拒绝、害怕做不好，结果就是一年又一年过去，生活还是老样子。\n\n要知道：想法不会改变现状，行动才会。\n\n你不需要等到准备好才开始，也不需要一开始就做到完美，\n\n因为很多答案都是在行动的过程中慢慢找到的。\n\n你想要的生活，不会因为你想得够久就自动出现。\n\n从今天开始，少一点犹豫，多一点行动。\n\n一年后的你，会感谢今天愿意踏出第一步的自己✨\n\n收到回复一个【OK】\n\n\\#自我成长 #女性成长 #自我提升 #创业思维 女性创业", "transcript": "", "brk": "Hook类型: 痛点直击/反常识\n结构: 痛点揭露（什么是蠢） → 剖析根源（想用原状换人生） → 行动号召（少犹豫多行动）\n为什么火: 直击渴望改变却迟迟不肯行动的现代人心理，引发强烈共鸣与反思。\n改编角度: 结合老板们想通过小红书/AI获客却只看不练的痛点，引导报名免费训练营踏出第一步。", "my": "", "tags": "自我成长, 女性成长, 自我提升, 创业思维", "bait": false, "type": "Carousel", "likes": 1651, "comments": 14, "er": 2.06, "followers": 80877, "date": "2026-11-24", "url": "https://www.instagram.com/p/DgH0Xq6kwzl/", "video": false, "ratio": 0, "score": 2.09, "status": "未处理", "x": 2.0}, {"id": "DgOiSBnHwur", "tracker": "Ann Demo 竞对", "competitor": "chaletteku", "caption": "成年人最累的，可能就是一直等别人变成自己想要的样子！\n\n如果你真的有那么多时间去改造别人，\n不如把这些时间用来改变自己\n\n让别人做别人，让自己做自己，不要随意介入别人的事\n\n不八卦！不窥探！不勉强！不逼迫！\n\n成年人的世界不做改造，只做筛选\n\n#成长 #关系 #情感 #清醒", "transcript": "", "brk": "Hook类型: 痛点直击+金句共鸣\n结构: 抛出社交/情感累的痛点 → 指出核心误区（改造别人） → 给出清醒解法（成年人只做筛选）\n为什么火: 精准切中成年人社交与情绪内耗的痛点，金句频出极易引发共鸣和转发\n改编角度: 结合老板和创业者痛点，改为“成年人的商业世界不做教育，只做筛选，把时间留给精准客户”", "my": "", "tags": "成长, 关系, 情感, 清醒", "bait": false, "type": "Carousel", "likes": 1242, "comments": 2, "er": 1.54, "followers": 80877, "date": "2026-11-27", "url": "https://www.instagram.com/p/DgOiSBnHwur/", "video": false, "ratio": 0, "score": 1.54, "status": "未处理", "x": 1.4}, {"id": "DetkYCEDUxC", "tracker": "Ann Demo 竞对", "competitor": "chaletteku", "caption": "留言【AI剪辑】，我发你我的秘密！🤫㊙️\n\n#ai #codex #自动剪辑 #ai剪辑 #chatcut #chalette", "transcript": "不要打野你現在看到的字幕我人物旁邊的描邊我後面展示的圖片還有我手上這兩個會旋轉的Logo都是我用一句話讓AI幫我剪輯製作的就算今天你不會剪輯或會設計Videos的畫面也可以輕輕鬆鬆做到我這樣子的特效如果你也想要學會只要用AI實現自動剪輯在下面考驗一個AI剪輯我發你我的秘密", "brk": "Hook类型: 痛点直击 + 成果展示\n结构: 抛出AI一句话特效 → 展示复杂效果其实极简 → 引导留言领秘籍\n为什么火: 用直观的视觉特效反差刺激了不会剪辑的短视频小白和AI新手，门槛极低。\n改编角度: 结合老板和创业者痛点，展示用AI一句话自动生成小红书爆款视频，引流3小时免费课。", "my": "很多人以为，在online做内容获客，非得自己花几个月去学剪辑meh？\n\n天天坐在电脑前面调字幕、做特效，搞到深夜两点，结果流量还是只有几十个view，真的很pek-cek lah。\n\n其实根本不用那么辛苦meh，你卡住只是因为用错了方法，不懂得利用AI来帮你搞定这些繁琐的剪辑工作。\n\n今天分享3个普通创业者也能马上用起来的AI内容获客方法，帮你省下大量时间。\n\n第一步，用ChatGPT和Claude帮你写出吸睛的短视频脚本。你只需要把你的产品和客户痛点输入进去，AI就会自动生成适合发在小红书的文案，不用自己坐在那边对着白纸发呆，每一篇都能直接拿来拍，省时又省力。\n\n第二步，学会用AI工具来协助内容排版和素材搜集。不管是做小红书的图文还是短视频，利用AI帮你整理结构和排版，让你的账号看起来更专业，吸引真正会买单的理想客户，不用自己慢慢摸索。\n\n第三步，开始把AI技能融入你的日常运营里面。我们团队目前已经陪跑超过5600多名来自不同行业的学员，大家都在用这些方法提升创富效率，让内容创作变得很简单，不用再每天为了找灵感而烦恼。\n\n以前我自己也是什么都自己摸索，结果浪费很多时间和金钱，连基本的流量都抓不到。\n\n学会用对的方法之后，现在不仅做内容轻松很多，还能稳稳地通过网络帮自己的企业提升业绩。\n\n如果你也想了解我们平时是怎么用AI来做内容获客的，点击主页链接先来了解3小时小红书免费训练营，我们里面见lah。", "tags": "ai, codex, 自动剪辑, ai剪辑, chatcut, chalette", "bait": true, "type": "Video", "likes": 203, "comments": 324, "er": 0.65, "followers": 80877, "date": "2026-10-20", "url": "https://www.instagram.com/p/DetkYCEDUxC/", "video": true, "ratio": 0, "score": 1.45, "status": "未处理", "x": 1.4}, {"id": "DeTEXBikuBd", "tracker": "Ann Demo 竞对", "competitor": "chaletteku", "caption": "留言【GPT】，我把另外40个提示词发给你！😉\n\n#chatgpt #ai #prompt #trend #gpt #photodesign #chalette", "transcript": "終於整個遠遠轉轉", "brk": "Hook类型: 痛点直击+福利诱饵\n结构: 痛点引入 → 给出解决方案 → 引导留言领资料\n为什么火: 用免费高价值AI提示词作为诱饵，直接驱动评论区互动率\n改编角度: 针对想用AI做内容获客的老板，分享实战小红书AI提示词，留言送爆款大礼包引流免费训练营。", "my": "每天花几个小时写小红书，结果流量还是卡在两百，meh？\n\n你是不是以为，做自媒体一定要买贵的剪辑课，还要天天熬夜研究什么高深算法，loh？\n\n其实根本不是这样，真正卡住你的，是你还没找到对的方法，去放大你的个人 IP。\n\n今天教你三个普通人也能上手的方法，第一，先把你的主页定位弄清楚，不要每天乱发不同领域的内容，这样平台才知道要把你的笔记推给谁，懂吗？\n\n第二，学会用 AI 帮你想选题，像我自己做内容也会用 Claude 和 ChatGPT，花点时间让 AI 帮你顺出十个痛点标题，不用自己在那边想破头。\n\n第三，一周至少发四条笔记，保持稳定的更新频率，把账号的基础流量养起来，这样才有机会让更多人看到你。\n\n以前我也是自己一个人摸索，每天研究到半夜，浪费很多时间和金钱，还拿不到想要的结果。\n\n后来我带着超过 5600 多名来自不同行业的学员，一步步在小红书做好定位、打造个人 IP，看着他们慢慢做出爆款，在 online 获客变现。\n\n如果你也想在小红书找到对的方向，不用再盲目浪费时间。\n\n现在就点击我主页的链接，先来了解我们的 3 小时小红书免费训练营，我们里面见 lah。", "tags": "chatgpt, ai, prompt, trend, gpt, photodesign, chalette", "bait": true, "type": "Video", "likes": 586, "comments": 179, "er": 0.95, "followers": 80877, "date": "2026-10-10", "url": "https://www.instagram.com/p/DeTEXBikuBd/", "video": true, "ratio": 0, "score": 1.39, "status": "未处理", "x": 1.3}, {"id": "De6m2ZEn4kV", "tracker": "Ann Demo 竞对", "competitor": "chaletteku", "caption": "Slow days in Hanoi 🇻🇳\n\n#hanoi #vietnam #trip #slowday", "transcript": "", "brk": "Hook类型: 身份共鸣\n结构: 异国慢节奏风景Vlog → 个人生活态度展示 → 吸引同频粉丝互动\n为什么火: 高质量的生活方式切片满足了目标受众对松弛感与个人成长的向往。\n改编角度: 结合老板/创业者日常，展示用AI或小红书实现高效获客后的自由生活方式，吸引渴望时间自由的创业者。", "my": "花了几千块买课程，结果小红书账号还是静悄悄的meh？\n\n很多新手老板以为，做小红书一定要懂什么高深算法，或者砸大钱买设备才能起来lah。\n\n其实不是这样的loh。\n\n根本原因是你每天都在自嗨，根本没有输出用户想看的内容。\n\n第一，内容要有网感。\n不要放那些硬邦邦的广告，要多分享你的日常vlog和真实故事。\n这样观众才会觉得你很真实，愿意停下来看你。\n\n第二，选题要踩中痛点。\n去看看你的理想客户到底在烦恼什么，比如不知道怎么在online获客。\n你直接帮他们解决这个烦恼，流量自然就来了。\n\n第三，保持稳定更新。\n像我们团队那样，主账号一周发布4条，矩阵号一周发38条以上。\n坚持输出有价值的内容，平台自然会把流量推给你。\n\n以前我自己也是摸索很久，浪费很多时间和金钱，完全拿不到想要的结果。\n用了正确的方法之后，不仅账号有流量了，还陪跑超过5600多名来自不同行业的学员做好小红书。\n\n如果你也想在小红书拿到结果，少走一点冤枉路。\n现在就点击我主页的链接，先来了解我们的3小时小红书免费训练营。", "tags": "hanoi, vietnam, trip, slowday", "bait": false, "type": "Carousel", "likes": 842, "comments": 8, "er": 1.05, "followers": 80877, "date": "2026-10-25", "url": "https://www.instagram.com/p/De6m2ZEn4kV/", "video": false, "ratio": 0, "score": 1.07, "status": "未处理", "x": 1.0}, {"id": "DeWoluYE2aM", "tracker": "Ann Demo 竞对", "competitor": "chaletteku", "caption": "很多内耗都来自过度解读\n\n不必猜透每个人的心思，\n也不必事事都寻找答案\n\n把关注点放回自己身上，\n生活自然会轻松很多\n\n你呢？\n你是容易想太多的人，还是不太在意别人的人？😂\n\n#情感 #情感共鸣 #关系 #人际关系", "transcript": "", "brk": "Hook类型: 痛点直击\n结构: 抛出内耗核心痛点 → 给出解法回归自身 → 互动提问引发共鸣\n为什么火: 精准切中当代女性和创业者敏感内耗的心理，引发评论区高频互动\n改编角度: 结合老板/创业者视角，讲讲为什么过度解读阻碍了获客和赚钱，把注意力放回搞钱和做小红书上", "my": "每天想太多，是不是很累 lah？\n\n你以为是自己抗压能力太差，所以才会每天晚上翻来覆去睡不着。\n\n其实不是你的问题，是因为你把时间都浪费在猜别人的想法上了。\n\n今天教你三个把注意力拉回自己的方法，很简单 loh。\n\n第一步，每天花十分钟写下脑子里烦的事情。\n\n把它们从脑袋倒出来，你看清楚了，就不会一直内耗。\n\n第二步，分清楚哪些是你能控制的，哪些是不能控制的。\n\n别人的反应你管不了，别去瞎猜，做好你手头的事情就好。\n\n第三步，把精力放回自己的成长和生意上面。\n\n你看我这五年陪跑超过 5600 多名学员，那些真正拿到结果的创始人，根本没时间去理会别人怎么看。\n\n他们每天都在琢磨怎么做内容、怎么在线上获客，生活反而越来越轻松。\n\n以前你可能也是这样，遇到一点质疑就想很久，结果时间没了，业绩也没动。\n\n学会把焦点收回来之后，你会发现不仅心态稳了，连做事的效率都变高了。\n\n如果你也想在网上找到自己的方向，不再每天盲目摸索。\n\n现在就点击主页链接，来参加我们的三小时小红书免费训练营。", "tags": "情感, 情感共鸣, 关系, 人际关系", "bait": false, "type": "Carousel", "likes": 724, "comments": 2, "er": 0.9, "followers": 80877, "date": "2026-10-11", "url": "https://www.instagram.com/p/DeWoluYE2aM/", "video": false, "ratio": 0, "score": 0.9, "status": "未处理", "x": 0.8}, {"id": "DelF7QZlURp", "tracker": "Ann Demo 竞对", "competitor": "chaletteku", "caption": "留言【风扇】，我把我的制作流程发给你😉㊙️\n\n#风扇变装 #trend #ai #aivideo #higgsfield #chalette", "transcript": "", "brk": "Hook类型: 视觉悬念与趋势跟风\n结构: 热门AI变装视觉吸睛 → 评论区引导互动(留关键词) → 引出工具与制作流程\n为什么火: 顺应AI视觉特效潮流，以强烈的视觉反差和极低门槛的互动钩子激发好奇。\n改编角度: 结合AI新风口，演示用AI工具一键生成爆款内容，评论区扣“AI”免费领小白获客流程。", "my": "", "tags": "风扇变装, trend, ai, aivideo, higgsfield, chalette", "bait": true, "type": "Video", "likes": 386, "comments": 112, "er": 0.62, "followers": 80877, "date": "2026-10-17", "url": "https://www.instagram.com/p/DelF7QZlURp/", "video": true, "ratio": 0, "score": 0.89, "status": "未处理", "x": 0.8}, {"id": "DeylyGylOGR", "tracker": "Ann Demo 竞对", "competitor": "vinjoacademy", "caption": "🎓 恭喜我们的 2026 优秀学员，毕业快乐！🥳\n\n这一刻，不只是完成一段学习旅程，\n更是对这一路坚持、行动与成长的最好见证。❤️\n\n从学习方法，到真正落地执行，\n每一次突破、每一个成果，\n都来自你们愿意认真走好每一步。👣\n\n🎓毕业不是结束，\n而是带着更清晰的方向、更成熟的能力，\n走向下一个阶段。⭐️\n\n愿你们把所学变成实力💪\n把努力变成成绩，\n在属于自己的赛道上，继续发光。✨\n\n恭喜所有 2026 优秀学员，\n毕业快乐，未来继续见证更好的你们。❤️\n#vinjoacademy #小红书获客系统 #小红书运营 #颁奖", "transcript": "", "brk": "Hook类型: 身份共鸣\n结构: 学员毕业祝贺 → 肯定付出与突破 → 寄语未来展望\n为什么火: 仪式感强且充满正能量，展现了清晰的成长路径与陪伴感。\n改编角度: 结合创始人陪跑5600+学员的真实成绩，展示28天陪跑学员的毕业成果与5-6位数变现案例，吸引还在独自摸索的小红书新手。", "my": "", "tags": "vinjoacademy, 小红书获客系统, 小红书运营, 颁奖", "bait": false, "type": "Carousel", "likes": 19, "comments": 2, "er": 0.73, "followers": 2884, "date": "2026-10-22", "url": "https://www.instagram.com/p/DeylyGylOGR/", "video": false, "ratio": 0, "score": 0.87, "status": "未处理", "x": 1.3}, {"id": "DgZ7hDzp4K_", "tracker": "Ann Demo 竞对", "competitor": "chaletteku", "caption": "收到留言【OK】，祝大家都能成为更好的自己✨\n\n#女性成长 #女性力量 #个人成长 #顶级思维 #自我提升 #赚钱", "transcript": "這個才是女性的頂級思維第一 努力賺錢這個世界不是所有事情都公平不要一直糾結公布公平把精力放在自己身上你越努力就越有選擇的底氣第二 時刻保持學習不是說你畢業了離開學校了就不用學習了即使已經工作開始賺錢也要不斷學習提升自己的認知和能力讓自己更值錢第三 打敗拖延證千萬不要覺得拖延是一件小事今天的事情拖到明天明天又有新的事情越堆越多最後什麼都做不完一直這樣拖著你就很難把事情做好第四 一定要控制情緒千萬不要被不喜歡的人和事左右情緒別人的一句話一件事不值得你一整天都不開心把心思放回自己身上過好自己的生活第五 保持善良做人要知事故而不事故看懂了人形事故依然願意真誠待人但是 你的善良必須要有風茫要懂得拒絕不能讓別人一再挑戰你的底線收到的話再下面寫一個OK祝大家都能成為更好的自己", "brk": "Hook类型: 身份共鸣\n结构: 痛点引入 → 5大顶级思维点解析 → 评论区互动引导\n为什么火: 精准切中当代女性对成长与财富的焦虑，条理清晰且提供情绪价值。\n改编角度: 结合老板/创业者痛点，拆解“女性创业者线上获客的5大顶级思维”，引流免费训练营。", "my": "", "tags": "女性成长, 女性力量, 个人成长, 顶级思维, 自我提升, 赚钱", "bait": true, "type": "Video", "likes": 600, "comments": 18, "er": 0.76, "followers": 80877, "date": "2026-12-01", "url": "https://www.instagram.com/p/DgZ7hDzp4K_/", "video": true, "ratio": 0, "score": 0.81, "status": "未处理", "x": 0.8}, {"id": "Dfl8jcON2l4", "tracker": "Ann Demo 竞对", "competitor": "vinjoacademy", "caption": "预告｜《左左不装了》第一期要来了！🎙️\n\n这一次，\n不讲官方答案，不讲标准话术。\n\nJoanne / Siew Choo / Rachel\n三位老师与教练直接坐下来聊：\n\n《你们在小红书遇过最无语的事情是什么？》\n\n从学员问题、账号经营，到各种让人哭笑不得的真实现场——\n有些问题，真的听完只想沉默。😶\n\n这一期，左左团队决定：\n\n不装了，直接讲。\n\n🎙️《左左不装了》EP1\n完整版即将在明天｜11月12日（星期四）正式上线 YouTube！\n\n记得留守 VINJO Academy 官方 YouTube Channel 👀\n👉 搜索🔍我们的频道@VinjoAcademy\n\n别忘了先订阅我们的 YouTube Channel，\n再开启 🔔 通知提醒，第一时间收到新影片上线通知！📣\n\n完整版，星期四见！🤍\n\n#vinjoacademy #小红书 #podcast #聊天 #团队", "transcript": "你還有三十分鐘是很幸運的有些人連這個三十分鐘都沒有他可能每一天只有那五分鐘的時間可以說電話回來你還有三十分鐘其實你是幸運的三十分鐘可以做很多東西啦真的 三十分鐘你花兩天的時間來上課上完了之後你每天只需要花三十分鐘其實也不用啦AI一個button下去三秒三秒之後你可能拍一個video我們現在最新的你跟著我們給的那個AI給的那個指示那個腳本也是三秒出來的", "brk": "Hook类型: 痛点直击与时间焦虑\n结构: 戳中时间不够的痛点 → 抛出30分钟的高效解法 → 引出AI三秒出脚本的高效成果\n为什么火: 用极度真实的日常对话切入，瞬间击中创业者没时间做内容的痛点。\n改编角度: 结合AI新方向，直击老板没时间做内容的痛点，展示AI三秒生成小红书脚本的高效威力。", "my": "你每天连三十分钟找素材的时间都挤不出来 meh？\n\n很多老板跟创业者以为，做小红书获客一定要花一整天坐在那边想文案、剪视频、还要懂什么算法。\n\n其实不是这样的，真正让你卡住的，是你一直在用笨方法自己盲目摸索。\n\n第一步，先把你的痛点变成选题。你不需要天天坐在那边猜用户想看什么，直接把平时跟客户聊天的常见问题列出来，这就是最好的内容方向。\n\n第二步，用 AI 帮你写出完整的口播脚本。你只要把核心观点丢进去，三秒钟就能生成结构清晰的文案，不用再为了第一句话要想多久而烦恼。\n\n第三步，批量拍摄跟发布。你花一点时间录好几支短视频，放到不同的矩阵账号去跑，让内容自己帮你去找对的人，省下你到处找客户的时间。\n\n我们已经陪跑超过 5600 多名来自不同行业的学员做好小红书。\n\n以前你可能自己一个人摸索到很累，连发几个星期都没有人私信你。\n\n现在你只要跟着我们已经验证过的方法，每天花一点时间做内容，就能让线上流量慢慢进来。\n\n现在就点击主页链接，先来报名我们的 3 小时小红书免费训练营，带你一步步看懂怎么在 online 做好获客。", "tags": "vinjoacademy, 小红书, podcast, 聊天, 团队", "bait": false, "type": "Video", "likes": 20, "comments": 0, "er": 0.69, "followers": 2884, "date": "2026-11-11", "url": "https://www.instagram.com/p/Dfl8jcON2l4/", "video": true, "ratio": 0, "score": 0.69, "status": "未处理", "x": 1.0}, {"id": "DeRKSAdk7Cw", "tracker": "Ann Demo 竞对", "competitor": "chaletteku", "caption": "Tennis retreat in Hanoi 🎾\n\n#wilson #wilsontennis #vietnam #tennis #tennistraining", "transcript": "", "brk": "", "my": "你每天在小红书发帖，为什么流量还是卡在两百点不动呢？\n\n很多老板和创业者以为，做自媒体一定要买贵的设备，还要请专业团队来拍大片。\n\n其实根本不是这样，你缺的不是精美画面，而是真正懂平台流量的底层逻辑。\n\n今天教你三个普通人也能做到的实用方法。\n\n第一点，找到你的垂直定位。你要清楚你的理想客户是谁，他们每天在烦恼什么问题，然后直接针对他们的痛点去拍内容。\n\n第二点，优化你的前三秒。现在的网民没有耐心看废话，你必须在一开场就抛出最尖锐的问题，或者是大家最关心的结果。\n\n第三点，保持稳定的更新频率。像我们团队带过五千六百多名学员的经验来看，一周固定输出几条高质量的内容，平台才会给你持续的流量推荐。\n\n以前你自己盲目摸索，天天熬夜剪视频却拿不到想要的结果；用了正确的方法之后，你不仅能做出高流量的内容，还能为自己的企业源源不断地获客。\n\n如果你也想知道怎么在小红书突破流量瓶颈，赶紧私信我了解更多详情。", "tags": "wilson, wilsontennis, vietnam, tennis, tennistraining", "bait": false, "type": "Carousel", "likes": 524, "comments": 8, "er": 0.66, "followers": 80877, "date": "2026-10-09", "url": "https://www.instagram.com/p/DeRKSAdk7Cw/", "video": false, "ratio": 0, "score": 0.68, "status": "未处理", "x": 0.6}, {"id": "DgRPUv3IIxP", "tracker": "Ann Demo 竞对", "competitor": "chaletteku", "caption": "留言【光效】，我把Prompt发给你！🔥\n\n#chatgpt #修图 #p图 #photoedit #修图指令 #ai修图 #ailighting #氛围感", "transcript": "Rembrandt, clamshell, split lighting, high key, Venetian blinds, hardtop light, low key, direct flash, dappled light, overcast soft light, golden hour, sodium vapor, fluorescence, practicals only, candle light, fire light, moonlight, flashlight, under lighting, red emergency, lightning flash, backlit silhouette, rim light, colored gels.", "brk": "Hook类型: 痛点直击+诱饵福利\n结构: 痛点引入 → 罗列专业干货 → 引导评论区留言领资料\n为什么火: 用晦涩专业的光效术语制造信息差，配合“留言送Prompt”的低门槛福利，精准吸引想用AI提升修图效率的受众。\n改编角度: 结合AI修图与小红书获客，推出“老板必学的AI爆款修图指令”，引导留言领资料并引流到3小时免费训练营。", "my": "每天花几小时搞小红书，结果流量还是卡在两位数，meh？\n\n你是不是以为，要做流量就一定要懂什么高端剪辑、要买很贵的设备，还要天天盯着后台数据看lah？\n\n其实真的不需要这样loh。\n\n真正让账号起不来的原因，是你每天都在瞎忙，完全用错了方法去获客。\n\n第一，内容主题要找对。不要什么都拍，要想清楚你的客户到底面对什么痛点，每天发和他们业务相关的内容。\n\n第二，文案结构要清晰。开头前三秒一定要抓人，用简单直接的话告诉别人你能帮他解决什么问题，不要绕弯子。\n\n第三，引流路径要顺畅。看完视频的人要把他们带去免费训练营，让他们一步步了解你的产品，这样才能真正帮你带来咨询和业绩。\n\n我带过5600多名学员，很多人一开始也是自己摸索，浪费了很多时间和金钱，连最基本的获客都搞不定。\n\n后来他们跟着我们一步步做，学会了正确的方法，不仅有了稳定的流量，还真正通过online做到了变现。\n\n如果你也想在小红书拿到想要的结果，不要再盲目去摸索了。\n\n现在就点击主页链接，报名我们的3小时小红书免费训练营，我们里面见lah。", "tags": "chatgpt, 修图, p图, photoedit, 修图指令, ai修图, ailighting, 氛围感", "bait": true, "type": "Video", "likes": 305, "comments": 61, "er": 0.45, "followers": 80877, "date": "2026-11-28", "url": "https://www.instagram.com/p/DgRPUv3IIxP/", "video": true, "ratio": 0, "score": 0.6, "status": "未处理", "x": 0.6}, {"id": "Dev-eMDFMhA", "tracker": "Ann Demo 竞对", "competitor": "vinjoacademy", "caption": "《小红书终极获客系统 5.0》三天课程圆满结束❤️\n\n这三天，我们不只是学习小红书，而是一步一步，把整套方法真正落地。✨\n\n从 账号定位、内容方向、关键词布局，到 AI 应用、短视频拍摄、内容执行与转化思维，每一个环节都以实战为核心，让学员在课堂上直接完成，而不是听完之后再回去慢慢摸索。\n\nJoanne 老师也带着大家实际运用 ChatGPT，规划属于自己的 30 天内容方向与文案，让内容不再只是“想到什么就发什么”，而是开始有策略、有节奏、有目标地持续输出。❤️\n\n同时，学员也现场学习拍摄技巧，从镜头、画面、表达方式，到真正拿起手机完成实战拍摄，最终做出属于自己的内容成品。\n\n我们一直相信，真正有效的学习，不只是听懂。👂🏻\n而是离开课堂的时候，你已经知道下一步该怎么做。\n\n接下来，就是把这三天学到的方法带回自己的品牌与团队，持续执行、持续优化、持续累积。💪\n\n让内容建立信任，让流量创造机会，也让每一次输出，逐渐沉淀成品牌长期的价值。❤️‍🔥\n\n感谢每一位学员这三天的认真投入与参与。\n\n课程圆满结束，\n但真正的执行与成长，才刚刚开始。✨\n#左左vinjo #小红书 #小红书获客系统 #营销#小红书运营", "transcript": "", "brk": "Hook类型: 身份共鸣\n结构: 课程圆满回顾 → 落地实战展示 → 开启执行号召\n为什么火: 记录线下高粘性交付过程，用真实课堂成果建立品牌信任。\n改编角度: 强调5600+学员实战陪跑经验，主推RM2997的28天小红书陪跑营，解决盲目摸索拿不到结果的痛点。", "my": "每天盲目发小红书却没客上门，meh？\n\n很多老板以为，要在小红书拿到客户，就要每天花几个小时拍视频，还要懂什么复杂的剪辑技巧。\n\n其实不是，真正卡住你的，是你发的内容根本没有踩准客户痛点，所以看的人多，问的人少。\n\n今天教你三个普通人也能用的获客方法。\n\n第一步，先搞定账号定位。不要什么都分享，你要明确告诉别人，你是帮谁解决什么问题。比如你是做餐饮的，就专注分享开店避坑技巧，这样吸引进来的才是精准客户。每天花十五分钟整理你的核心价值，持续输出三到五天，你就会发现粉丝开始变精准了。\n\n第二步，用 AI 帮你规划内容方向。不要每天坐在那里抓破头想文案，你可以用 ChatGPT 帮你列出三十天的选题。你只需要输入你的行业和客户痛点，它就会给你一堆方向。每天花十分钟挑选和修改，你的内容库就再也不会卡壳了。\n\n第三步，学会用手机直接拍摄。不要等买了几千块的设备才开始拍，就用你手上这台手机，找一个采光好的角落，讲你平时在店里最常跟客户说的那句话。每次录一分钟就好，拍完直接剪辑发布，这样坚持发四篇，你的熟练度就上来了。\n\n我带过超过五千六百多名学员，很多人一开始也是自己盲目摸索，浪费了很多时间和金钱，连发布内容都要纠结半天。\n\n后来他们学会用这套系统去规划定位和内容，慢慢有了流量，也开始通过线上接到咨询。\n\n想知道怎样系统化地做好小红书获客，现在就点击主页链接，去报名参加我的三小时小红书免费训练营。", "tags": "左左vinjo, 小红书, 小红书获客系统, 营销, 小红书运营", "bait": false, "type": "Carousel", "likes": 17, "comments": 0, "er": 0.59, "followers": 2884, "date": "2026-10-21", "url": "https://www.instagram.com/p/Dev-eMDFMhA/", "video": false, "ratio": 0, "score": 0.59, "status": "未处理", "x": 0.9}, {"id": "De1SxjpAot9", "tracker": "Ann Demo 竞对", "competitor": "chaletteku", "caption": "留言 【video】 ，我发你完整Claude 视频特效prompt 🔥\n\n我最喜欢用的是第 18 😂， 你呢？\n\nFollow 我学会更多AI内容策略\n#claude #claudeai #videoediting #motiongraphics #contentcreator", "transcript": "数据推进打扣清单拉远接视冲刺转场玻璃大致手挥斗动绿幕幻景杂志封面数据远黄丝纸转场手机框标题墙变焦破框黄绕卡片UI世界回顾照片墙文字在表后面组织动态字幕想要19个Cloud视频特效Prob留言Videos我发完整的教程给你", "brk": "Hook类型: 实用福利钩子 + 趋势痛点直击\n结构: 展示炫酷AI特效合集 → 抛出具体工具及标号 → 引导留言获取Prompt\n为什么火: 用高视觉冲击的AI特效直接吸引短视频创作者，配合免费领资料的福利诱导高互动\n改编角度: 针对想靠AI做内容获客的小白和老板，直接分享能提升短视频完播率的Claude实操特效，引流3小时免费训练营", "my": "别再盲目死磕小红书了，你是不是以为做内容获客就要花大把钱请团队？\n\n很多老板和创业者觉得，做短视频一定要砸钱买设备，或者每天花十几个小时去剪视频。\n\n其实根本不是这样，你缺的不是预算，而是用AI帮你在online高效获客的方法。\n\n今天教你三招，普通人也能在网上抓到流量。\n\n第一招，找对个人IP的定位。你要搞清楚你的客户是谁，把他们的痛点直接写在标题上。这样观众一刷到就知道你能帮他解决什么问题，不会白白浪费时间和金钱去摸索。\n\n第二招，用AI工具帮你省时间。现在连做内容都可以用AI辅助，比如用Claude帮你顺逻辑、写脚本。以前写一条文案要卡半天，现在只要几分钟就能搞定。\n\n第三招，矩阵号布局。只做一个账号是不够的，你可以像我们团队一样，用11个矩阵号去放大曝光。这样就算一个号没有起色，其他号也能帮你持续带来咨询和业绩。\n\n以前很多学员自己盲目摸索，每天累得要死却拿不到想要的结果。\n\n用了正确的方法以后，不仅省下了大量时间，还能通过免费流量稳稳获客。\n\n如果你也想在online做好内容获客，点击我主页的链接，先来参加我们的3小时小红书免费训练营。", "tags": "claude, claudeai, videoediting, motiongraphics, contentcreator", "bait": true, "type": "Video", "likes": 110, "comments": 117, "er": 0.28, "followers": 80877, "date": "2026-10-23", "url": "https://www.instagram.com/p/De1SxjpAot9/", "video": true, "ratio": 0, "score": 0.57, "status": "未处理", "x": 0.5}, {"id": "Debi0PzETRa", "tracker": "Ann Demo 竞对", "competitor": "chaletteku", "caption": "留言【Design】，我发你操作流程！😉\n\n#ai #codex #higgsfield #aiads #aicontent #aidesign #chalette", "transcript": "很多人用AI到今天才只會生產一盞土阿拉馬我跟妳講妳太浪費了現在Cordes配一個工具可以直接成為妳的品牌設計團隊妳要做的這種UGC 彈匹 推延模型廣告素材甚至一整套品牌內容都可以用它去操作這個工具就叫做Kits ViewKits View最近新推出來的新的市場主流而Cordes剛好最會去動畫去操作這些東西兩個配菜一起無論妳給它什麼素材它都能夠生素妳想要的東西操作很簡單冒險兩個步驟首先第一個步驟就進去你的Cordes然後妳就可以掛印掛印有夠的其實妳就可以選Kits View按了Kits View過妳就Install Connect然後就Connect了第二個步驟其實就是做素材直接講妳要什麼湯就可以做給妳比如這個全部妳都可以做出來過去妳還要請一整個團隊把妳去做還要等他們幾天現在妳Kits View加Cordes妳要改幾次都可以妳想要完整的流程像妳寫個D站我叫助理發給妳", "brk": "Hook类型: 痛点直击 + 效率对比\n结构: 痛点吐槽（还在用AI做土味内容） → 核心解法（Claude配合新工具当设计团队） → 行动呼叫（留言发资料）\n为什么火: 紧跟AI营销热点，精准击中老板/创业者想省下设计团队成本的痛点。\n改编角度: 针对想靠AI获客却不懂技术的老板，推出AI内容工具教学，引流3小时免费训练营。", "my": "很多人以为AI只能写写文章、做个简单的图，meh，我跟你讲，你真的太浪费了。\n\n你是不是以为，要做小红书爆款内容或广告素材，非得花钱请个专业的剪辑和运营团队来帮你 meh？\n\n其实完全不用，真正厉害的老板，早就开始用AI工具来帮你搞定整套内容了。\n\n第一招，用对工具搭建你的AI内容流程。你不需要懂复杂的编程，只要学会用好Claude和ChatGPT这些工具，把它们当成你的全职文案和创意助手。你每天花十分钟把你的产品痛点、客户故事喂给它们，就能一次性产出一周要发的小红书文案。\n\n第二招，把视觉内容批量化产出。以前你要找人拍照、拍视频，还要等排期，现在你可以利用AI工具直接生成符合你品牌风格的图片和短视频素材。你只要输入你想要的感觉，比如柔和的女性成长风格、专业的商业干货风格，它就能自动生成好几张高质量的视觉图，完全不用自己熬夜修图。\n\n第三招，建立属于你自己的矩阵发文习惯。光有内容还不够，你得像我们团队一样，开始布局多个账号去触达不同的受众。你可以把AI生成的内容稍微调整一下，分发到不同平台上，让你的曝光率直接翻倍，省下大量请人的成本。\n\n我陪跑超过5600多名来自不同行业的学员做小红书，我发现很多老板以前都是自己一个人摸索，每天花几个小时剪视频写文案，累得要死却看不到流量。\n\n学会用AI和正确的方法做内容之后，她们不仅省下了大量时间，还能一个人顶一个团队，每天稳稳地输出内容去吸引客户。\n\n如果你也想知道怎么用AI帮你省下时间、在小红书上做出能获客的内容，现在就点击主页链接，先来报名我们的3小时小红书免费训练营，我带你一步步看懂整个AI内容获客的流程。", "tags": "ai, codex, higgsfield, aiads, aicontent, aidesign, chalette", "bait": true, "type": "Video", "likes": 90, "comments": 78, "er": 0.21, "followers": 80877, "date": "2026-10-13", "url": "https://www.instagram.com/p/Debi0PzETRa/", "video": true, "ratio": 0, "score": 0.4, "status": "未处理", "x": 0.4}]</script>
+<script>
+const DATA = JSON.parse(document.getElementById('data').textContent);
+const SUPA = 'https://dsyefijzkcueevgxfiet.supabase.co';
+const ANON = 'sb_publishable_NQcynUT5WM_uIeWLbmpEig_4gepxhky';
+const STATUSES = ["未处理", "拍摄中", "已处理", "跳过"];
+document.getElementById('updated').textContent = '更新于 2026-12-07 23:27 (GMT+8)';
+const PAGE = 48;
+let shown = PAGE;
+let videoOnly = false;
+let curTab = '全部';
+
+const $ = id => document.getElementById(id);
+const fmt = n => n >= 1e6 ? (n/1e6).toFixed(1)+'M' : n >= 1e3 ? (n/1e3).toFixed(1)+'K' : String(n);
+const getKey = () => ANON;  // anon key is baked in — safe, can only change status
+const I = n => '<svg class="ic"><use href="#i-' + n + '"/></svg>';
+const esc = s => String(s).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const byRec = {}; DATA.forEach(d => byRec[d.id] = d);
+const TRENDS = [["自我成长", 2], ["chalette", 2], ["女性成长", 2], ["自我提升", 2]];
+DATA.forEach(d => {
+  d.days = d.date ? Math.max(0, Math.floor((Date.now() - new Date(d.date + 'T00:00:00')) / 864e5)) : null;
+  d.horse = d.followers > 0 && d.followers < 50000 && ((d.x || 0) >= 2 || d.score >= 10);
+});
+const PRESETS = [
+  { k: 'px', icon: 'trend', label: '真爆款 ×2+', f: d => (d.x || 0) >= 2 },
+  { k: 'pn', icon: 'star', label: '近7天', f: d => d.days !== null && d.days <= 7 },
+  { k: 'ph', icon: 'zap', label: '黑马', f: d => d.horse },
+  { k: 'pb', icon: 'magnet', label: '引流帖', f: d => d.bait },
+];
+const presetOn = {};
+
+function toast(msg, ok) {
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  t.style.borderColor = ok ? 'var(--green)' : 'var(--red)';
+  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 2600);
+}
+
+// filters
+const comps = [...new Set(DATA.map(d => d.competitor))].sort();
+comps.forEach(c => { const o = document.createElement('option'); o.value = c; o.textContent = '@'+c; $('fComp').appendChild(o); });
+[...new Set(DATA.map(d => d.tracker))].forEach(t => { const o = document.createElement('option'); o.value = t; o.textContent = t; $('fTracker').appendChild(o); });
+
+function matchQ(d) {
+  const q = ($('fSearch').value || '').trim().toLowerCase();
+  return !q || (d.caption + ' ' + (d.tags || '') + ' ' + (d.transcript || '') + ' ' + (d.brk || '') + ' ' + d.competitor).toLowerCase().includes(q);
+}
+
+function basePool() {
+  const t = $('fTracker').value, c = $('fComp').value;
+  return DATA.filter(d => (!t || d.tracker === t) && (!c || d.competitor === c) && (!videoOnly || d.video)
+    && matchQ(d) && PRESETS.every(p => !presetOn[p.k] || p.f(d)));
+}
+
+function filtered() {
+  const s = $('fSort').value;
+  let arr = basePool().filter(d => curTab === '全部' || d.status === curTab);
+  const key = { score:'score', er:'er', comments:'comments', likes:'likes', x:'x' }[s];
+  if (s === 'date') arr.sort((a,b) => (b.date||'').localeCompare(a.date||''));
+  else arr.sort((a,b) => (b[key]||0) - (a[key]||0));
+  return arr;
+}
+
+let dragRec = null;
+
+function renderTabs() {
+  const pool = basePool();
+  const counts = { '全部': pool.length };
+  STATUSES.forEach(s => counts[s] = pool.filter(d => d.status === s).length);
+  $('tabs').innerHTML = '';
+  ['全部', ...STATUSES].forEach(name => {
+    const el = document.createElement('div');
+    el.className = 'tab' + (curTab === name ? ' on' : '') + (name !== '全部' ? ' droppable' : '');
+    el.innerHTML = esc(name) + ' <span class="cnt">' + counts[name] + '</span>';
+    el.onclick = () => { curTab = name; shown = PAGE; render(); };
+    if (name !== '全部') {
+      el.ondragover = e => { if (dragRec) { e.preventDefault(); el.classList.add('over'); } };
+      el.ondragleave = () => el.classList.remove('over');
+      el.ondrop = e => {
+        e.preventDefault(); el.classList.remove('over');
+        const d = byRec[dragRec]; dragRec = null;
+        if (d && d.status !== name) setStatus(d, name);
+      };
+    }
+    $('tabs').appendChild(el);
+  });
+}
+
+const io = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      const el = e.target, pid = el.dataset.pid;
+      if (!el.querySelector('iframe')) {
+        const f = document.createElement('iframe');
+        f.src = 'https://www.instagram.com/p/' + pid + '/embed/';
+        f.loading = 'lazy'; f.allow = 'autoplay; encrypted-media';
+        el.appendChild(f);
+      }
+      io.unobserve(el);
+    }
+  });
+}, { rootMargin: '400px' });
+
+async function setStatus(d, val) {
+  try {
+    const r = await fetch(SUPA + '/rest/v1/posts?post_id=eq.' + encodeURIComponent(d.id), {
+      method: 'PATCH',
+      headers: { 'apikey': ANON, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' },
+      body: JSON.stringify({ status: val })
+    });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    d.status = val;
+    cacheStatus(d.id, val);
+    toast('✓ @' + d.competitor + ' 已移到「' + val + '」', true);
+  } catch (e) {
+    toast('更新失败: ' + e.message + (String(e.message).includes('401') || String(e.message).includes('403') ? ' — 密钥无效?' : ''), false);
+  }
+  render();
+}
+
+function card(d, idx) {
+  const el = document.createElement('div');
+  el.className = 'card' + ((d.x || 0) >= 2 ? ' outlier' : '');
+  el.style.animationDelay = Math.min(idx % PAGE, 14) * 30 + 'ms';
+  el.draggable = true;
+  el.ondragstart = e => {
+    dragRec = d.id;
+    e.dataTransfer.effectAllowed = 'move';
+    el.classList.add('lifting');
+    document.body.classList.add('dragging');
+  };
+  el.ondragend = () => {
+    el.classList.remove('lifting');
+    document.body.classList.remove('dragging');
+    dragRec = null;
+  };
+  const typeIcon = d.video ? 'video' : (d.type === 'Carousel' ? 'layers' : 'image');
+  const days = d.days, horse = d.horse;
+  const ago = days === null ? '' : (days === 0 ? '今天' : days + '天前');
+  const lines = (d.caption || '').split('\n').map(l => l.trim()).filter(Boolean);
+  const hook = lines[0] || '';
+  const tr = (d.transcript && d.transcript !== '(转录失败)' && d.transcript !== '(无口播内容)') ? d.transcript : '';
+  el.innerHTML = `
+    <div class="embed" data-pid="${d.id}"><div class="ph"><svg class="ic"><use href="#i-${typeIcon}"/></svg></div></div>
+    <div class="meta">
+      <div class="row1">
+        <span class="handle" title="拖到上方 tab 即可归类">${I('grip')}</span>
+        <a class="who" href="https://www.instagram.com/${d.competitor}/" target="_blank">@${d.competitor}</a>
+        <span class="badge">${d.type || '-'}</span>
+        ${days !== null && days <= 7 ? '<span class="badge bnew">' + I('star') + '新帖</span>' : ''}
+        ${horse ? '<span class="badge bhorse">' + I('zap') + '黑马</span>' : ''}
+        ${d.bait ? '<span class="badge bbait" title="「留言XX」引流打法 — 评论被引流放大,漏斗设计值得学">' + I('magnet') + '引流</span>' : ''}
+        <span class="date" title="${d.date || ''}">${ago}</span>
+      </div>
+      <div class="nums">
+        <span class="num hot" title="Viral Score">${I('flame')}<b>${d.score}</b></span>
+        ${(d.x || 0) >= 2 ? '<span class="num x" title="是自家平均热度的多少倍">' + I('trend') + '<b>×' + d.x + '</b></span>' : ''}
+        <span class="num er" title="Engagement Rate">${I('pct')}<b>${d.er}%</b></span>
+        <span class="num" title="Likes">${I('heart')}<b>${d.likes > 0 ? fmt(d.likes) : '隐藏'}</b></span>
+        <span class="num" title="Comments">${I('msg')}<b>${fmt(d.comments)}</b></span>
+        <span class="num" title="Followers">${I('users')}<b>${fmt(d.followers)}</b></span>
+      </div>
+      <div class="cap" onclick="this.classList.toggle('open')"></div>
+      ${d.brk ? '<div class="ai" onclick="this.classList.toggle(&quot;open&quot;)"></div>' : ''}
+      ${d.my ? '<div class="mine" onclick="this.classList.toggle(&quot;open&quot;)"></div>' : ''}
+      <div class="srow"><label>状态</label><select class="status btn s${d.status}"></select>
+        <button class="abtn copy" title="复制完整文案">${I('copy')}文案</button>
+        ${tr ? '<button class="abtn mic" title="复制视频口播逐字稿">' + I('mic') + '口播</button>' : ''}
+        ${d.my ? '<button class="abtn minec" title="复制我的改写口播稿(可直接拍)">' + I('mic') + '我的稿</button>' : ''}
+        <button class="abtn brief" title="复制拍摄 Brief(数据+Hook+AI拆解+我的稿+口播稿+文案)">${I('clip')}Brief</button>
+        <a class="abtn" href="${d.url}" target="_blank" title="打开 Instagram 原帖">${I('ext')}</a></div>
+    </div>`;
+  const capEl = el.querySelector('.cap');
+  const restTxt = lines.slice(1).join('\n');
+  capEl.innerHTML = hook ? '<b>' + esc(hook) + '</b>' + (restTxt ? '<br>' + esc(restTxt).replace(/\n/g, '<br>') : '') : '';
+  const aiEl = el.querySelector('.ai');
+  if (aiEl) aiEl.innerHTML = '<b>💡 AI 拆解</b><br>' + esc(d.brk).split(String.fromCharCode(10)).join('<br>');
+  const myEl = el.querySelector('.mine');
+  if (myEl) myEl.innerHTML = '<b>🎬 我的版本(可直接拍)</b><br>' + esc(d.my).split(String.fromCharCode(10)).join('<br>');
+  const sel = el.querySelector('.status');
+  STATUSES.forEach(s => { const o = document.createElement('option'); o.value = s; o.textContent = s; sel.appendChild(o); });
+  sel.value = d.status;
+  sel.onchange = () => setStatus(d, sel.value);
+  el.querySelector('.copy').onclick = () =>
+    navigator.clipboard.writeText(d.caption || '').then(() => toast('✓ 文案已复制', true));
+  const micBtn = el.querySelector('.mic');
+  if (micBtn) micBtn.onclick = () =>
+    navigator.clipboard.writeText(tr).then(() => toast('✓ 口播稿已复制', true));
+  const mineBtn = el.querySelector('.minec');
+  if (mineBtn) mineBtn.onclick = () =>
+    navigator.clipboard.writeText(d.my).then(() => toast('✓ 我的改写稿已复制', true));
+  el.querySelector('.brief').onclick = () => {
+    const NL = String.fromCharCode(10);
+    const parts = ['🎬 爆款参考 @' + d.competitor + ((d.x || 0) >= 2 ? '(自家平均 ×' + d.x + ')' : ''),
+      '📊 🔥' + d.score + ' | ER ' + d.er + '% | ❤️ ' + (d.likes > 0 ? fmt(d.likes) : '隐藏') +
+      ' | 💬 ' + fmt(d.comments) + ' | 👥 ' + fmt(d.followers) + (ago ? ' | ' + ago : ''),
+      '🔗 ' + d.url, '✍️ Hook: ' + hook];
+    if (d.brk) parts.push('——— AI 拆解 ———', d.brk);
+    if (d.my) parts.push('——— 我的版本(可直接拍)———', d.my);
+    if (tr) parts.push('——— 竞对原口播稿 ———', tr);
+    parts.push('——— 完整文案 ———', d.caption || '');
+    navigator.clipboard.writeText(parts.join(NL)).then(() => toast('✓ Brief 已复制,可直接发给拍摄/剪辑', true));
+  };
+  io.observe(el.querySelector('.embed'));
+  return el;
+}
+
+function render() {
+  renderTabs();
+  const arr = filtered();
+  const grid = $('grid'); grid.innerHTML = '';
+  arr.slice(0, shown).forEach((d, i) => grid.appendChild(card(d, i)));
+  $('empty').style.display = arr.length ? 'none' : '';
+  $('moreWrap').style.display = arr.length > shown ? '' : 'none';
+}
+
+
+function applyStatusCache() {
+  try {
+    const c = JSON.parse(localStorage.getItem('st_cache') || '{}');
+    Object.keys(c).forEach(rid => { const d = byRec[rid]; if (d) d.status = c[rid]; });
+  } catch (e) {}
+}
+
+function cacheStatus(rid, val) {
+  try {
+    const c = JSON.parse(localStorage.getItem('st_cache') || '{}');
+    c[rid] = val; localStorage.setItem('st_cache', JSON.stringify(c));
+  } catch (e) {}
+}
+
+// live status refresh (so weekly-baked page shows current statuses)
+async function refreshStatuses() {
+  applyStatusCache(); render();  // last-known statuses first
+  if (Date.now() - (+localStorage.getItem('st_ts') || 0) < 600000) return;  // 10-min throttle
+  localStorage.setItem('st_ts', String(Date.now()));
+  const fresh = {};
+  try {
+    const r = await fetch(SUPA + '/rest/v1/posts?select=post_id,status', { headers: { 'apikey': ANON } });
+    if (!r.ok) return;
+    (await r.json()).forEach(row => {
+      const d = byRec[row.post_id];
+      if (d) d.status = row.status || '未处理';
+      if (row.status && row.status !== '未处理') fresh[row.post_id] = row.status;
+    });
+    localStorage.setItem('st_cache', JSON.stringify(fresh));
+    render();
+  } catch (e) {}
+}
+
+['fTracker','fComp','fSort'].forEach(id => $(id).onchange = () => { shown = PAGE; render(); });
+$('fSearch').oninput = () => { shown = PAGE; render(); };
+$('fVideo').onclick = () => { videoOnly = !videoOnly; $('fVideo').classList.toggle('on', videoOnly); shown = PAGE; render(); };
+$('moreBtn').onclick = () => { shown += PAGE; render(); };
+
+// preset quick filters
+$('presets').innerHTML = '<span class="lbl">快筛</span>';
+PRESETS.forEach(p => {
+  const c = document.createElement('span'); c.className = 'chip2';
+  c.innerHTML = I(p.icon) + esc(p.label);
+  c.onclick = () => { presetOn[p.k] = !presetOn[p.k]; c.classList.toggle('on', presetOn[p.k]); shown = PAGE; render(); };
+  $('presets').appendChild(c);
+});
+
+// trending hashtags among outlier posts
+if (TRENDS.length) {
+  $('trends').innerHTML = '<span class="lbl">爆款热词</span>';
+  TRENDS.forEach(([tag, n]) => {
+    const c = document.createElement('span'); c.className = 'chip2';
+    c.textContent = '#' + tag + ' ' + n;
+    c.onclick = () => { $('fSearch').value = $('fSearch').value === tag ? '' : tag; shown = PAGE; render(); };
+    $('trends').appendChild(c);
+  });
+} else { $('trends').style.display = 'none'; }
+
+render();
+refreshStatuses();
+</script>
+<script>
+(function () {
+  var bs = document.querySelectorAll('.theme button');
+  function mark() { bs.forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-t') === vrTheme.get())); }); }
+  bs.forEach(function (b) { b.addEventListener('click', function () { vrTheme.set(b.getAttribute('data-t')); }); });
+  document.addEventListener('themechange', mark);
+  mark();
+})();
+</script>
+</body>
+</html>
